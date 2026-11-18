@@ -26,12 +26,9 @@
         // {
           # satisfy build
           pythonRelaxDeps = [
-            # "PyQt6"
             "defusedxml"
-            # "rarfile"
-            "python-dotenv"
-            "urllib3"
             "py7zr"
+            "urllib3"
           ];
 
           pypaBuildFlags = [ "--skip-dependency-check" ];
