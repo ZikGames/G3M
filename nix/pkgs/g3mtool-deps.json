@@ -1,43 +1,43 @@
 [
   {
     "pname": "G3MLib",
-    "version": "1.0.1",
-    "hash": "sha256-N1y0gPDs93QVA5f8HQJou/4PdwpSedpV8jt3gI9MgCs="
+    "version": "1.1.7",
+    "hash": "sha256-b17mt2eHdJZEm2tLdHYbzOWpqO6zz9xYTItG6eE07II="
   },
   {
     "pname": "Magick.NET-Q8-AnyCPU",
-    "version": "14.17.1",
-    "hash": "sha256-uB9HQ15srsFUCQmpu10L5J26udXxZu5ykbOlHzhnL7Y="
+    "version": "14.17.2",
+    "hash": "sha256-M07i4jzpl+cnPQbBH1M0XWmbNgGwKXBV3VsxLD0cANk="
   },
   {
     "pname": "Magick.NET.Core",
-    "version": "14.17.1",
-    "hash": "sha256-nYIxGzdemUAWJwgOq7BOv8nN66k8OzitARyHjfZQGDk="
+    "version": "14.17.2",
+    "hash": "sha256-AW1nVUkJjxJtNWbAfnAw1I+e+zsqf1Ht0BA4Z1ClT1w="
   },
   {
     "pname": "Microsoft.CodeAnalysis.Analyzers",
-    "version": "5.9.0-1.26328.17",
-    "hash": "sha256-p+9Mmyz0A79U5LUuuPuJ6UaiholPFI7L51Fdgcew9hI="
+    "version": "5.9.0",
+    "hash": "sha256-Oh/37B3mV4HUfJxgdC9xY6TpzpwJxwHNggLe2aINSZU="
   },
   {
     "pname": "Microsoft.CodeAnalysis.Common",
-    "version": "5.9.0",
-    "hash": "sha256-d+/UcVwkyM1rNvm5KYCi9ahuSntTZI1PHKO3mjkzpCk="
+    "version": "5.12.0",
+    "hash": "sha256-D6W+G7XGmrOEyYIECYtRP+b8qP6DDJbBMYQqdhgJo98="
   },
   {
     "pname": "Microsoft.CodeAnalysis.CSharp",
-    "version": "5.9.0",
-    "hash": "sha256-dgLD26oSImjzsmxswN0C65Ik3qlELtJ69cP+VtZDmT8="
+    "version": "5.12.0",
+    "hash": "sha256-H2hNtP2hcdo7RxvjQT29G7jOK/lSXPmCaqN6Ws0XGuA="
   },
   {
     "pname": "Microsoft.CodeAnalysis.CSharp.Scripting",
-    "version": "5.9.0",
-    "hash": "sha256-Yf+EY8Hev0S/xMpLwxpqdNu8tExhY/3hsF3bhREUqnk="
+    "version": "5.12.0",
+    "hash": "sha256-nxsZRgBn+ZS5RNERPhyvmsbZmt3hmVr4vUp8uAYsWTI="
   },
   {
     "pname": "Microsoft.CodeAnalysis.Scripting.Common",
-    "version": "5.9.0",
-    "hash": "sha256-BYd3o3nivWsATri8jYGq6yXwlEPYCXnyukZ5T0NLU0U="
+    "version": "5.12.0",
+    "hash": "sha256-5cKjvg9jxJSkKlQ5Xt4BTjWvFpdRcRc1IJxsOfSFv5I="
   },
   {
     "pname": "SharpZipLib",
@@ -46,7 +46,7 @@
   },
   {
     "pname": "System.CommandLine",
-    "version": "2.0.12",
-    "hash": "sha256-SUCaKOYrCvfw3JjQcJhyXryXaa8ao7BmctGfYoR7zuk="
+    "version": "3.0.0",
+    "hash": "sha256-IUyPqqs9vmAJ1g00zXoJP3WM8qFiKOALwp/u7dEI/UE="
   }
 ]

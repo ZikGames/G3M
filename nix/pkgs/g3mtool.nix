@@ -1,23 +1,29 @@
 {
   perSystem =
-    { pkgs, lib, ... }:let
-    version = "1.3.0";
+    { pkgs, lib, ... }:
+    let
+      version = "1.3.7";
 
-    src = pkgs.fetchFromGitHub {
-      owner = "y114git";
-      repo = "G3MTool";
-      tag = "2026.09.12";
-      hash = "sha256-BCxPrsIHQIh1HctGf/lH57wC82SkQkNJdvzZXLi3AAw=";
-      # hash = lib.fakeHash;
-    };
+      src = pkgs.fetchFromGitHub {
+        owner = "y114git";
+        repo = "G3MTool";
+        tag = "2026.11.25";
+        hash = "sha256-ij6WWZxzFPusOOj+OZP8NktNmnMiwgr08LgPGZs5lV0=";
+        # hash = lib.fakeHash;
+      };
 
-    dotnet-sdk = pkgs.dotnetCorePackages.sdk_10_0;
-    dotnet-runtime = pkgs.dotnetCorePackages.runtime_10_0;
+      dotnet-sdk = pkgs.dotnetCorePackages.sdk_10_0;
+      dotnet-runtime = pkgs.dotnetCorePackages.runtime_10_0;
     in
     {
       packages.g3mtool = pkgs.buildDotnetModule rec {
         pname = "g3mtool";
-        inherit version src dotnet-sdk dotnet-runtime;
+        inherit
+          version
+          src
+          dotnet-sdk
+          dotnet-runtime
+          ;
 
         projectFile = "G3MToolCLI/G3MToolCLI.csproj";
         nugetDeps = ./g3mtool-deps.json;
@@ -34,7 +40,12 @@
       };
       packages.g3mtool-gui = pkgs.buildDotnetModule {
         pname = "g3mtool-gui";
-        inherit version src dotnet-sdk dotnet-runtime;
+        inherit
+          version
+          src
+          dotnet-sdk
+          dotnet-runtime
+          ;
 
         projectFile = "G3MToolGUI/G3MToolGUI.csproj";
         nugetDeps = ./g3mtool-gui-deps.json;
