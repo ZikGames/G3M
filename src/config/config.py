@@ -22,7 +22,7 @@ if _dotenv_path.is_file():
     load_dotenv(dotenv_path=_dotenv_path)
 
 """Application identity and external service configuration."""
-APP_VERSION = "3.4.5"
+APP_VERSION = "3.4.6"
 APP_DISPLAY_NAME = "G3M"
 APP_ORGANIZATION_NAME = "g3m"
 APP_DATA_DIR_NAME = "G3M"
@@ -65,6 +65,7 @@ PLUGIN_API_VERSION = "1.3.0"
 PLUGIN_CATALOG_URL = "https://raw.githubusercontent.com/y114git/G3M/main/catalog/plugins/plugins.json"
 THEME_CATALOG_URL = "https://raw.githubusercontent.com/y114git/G3M/main/catalog/themes/themes.json"
 MOD_CATALOG_URL = "https://raw.githubusercontent.com/y114git/G3M/main/catalog/mods/mods.json"
+STUDIO_URL = "https://github.com/y114git/G3MStudio"
 PLUGIN_HOOKS = {
     "before_mod_apply",
     "after_mod_apply_before_launch",

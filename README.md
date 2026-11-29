@@ -38,6 +38,7 @@
 
 - [What Is G3M](#what-is-g3m)
 - [Highlights](#highlights)
+- [A Closer Look](#a-closer-look)
 - [Features](#features)
 - [Supported Games](#supported-games)
 - [Plugins](#plugins)
@@ -62,6 +63,43 @@ The current codebase is focused on DELTARUNE, DELTARUNE Demo, UNDERTALE, UNDERTA
 - The built-in toolset is broader than a typical mod manager. Mod editing, manual install setup, patch creation and application, merge tools, diff viewing, and conversion workflows are part of the main app.
 - Plugin support is real, not placeholder UI. G3M can load local or catalog plugins, validate API compatibility, expose plugin settings and views, and run lifecycle hooks.
 - Recovery workflows are built in. Downloads history, mod versions, and game restore points make it easier to experiment without losing track of what changed.
+
+## A Closer Look
+
+<details open>
+<summary><strong>Show or hide the screenshots</strong></summary>
+
+<p align="center">
+  <img src="screenshots/mods-browser.png" alt="The G3M mods browser" width="900">
+  <br>
+  <em>Browse GameBanana inside the app, with filters for game, tags and verified mods.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/appearance.png" alt="The G3M appearance settings" width="900">
+  <br>
+  <em>Change background, logo, font, music, colors and border radius, pick a downloaded theme, or import and export one.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/themes-catalog.png" alt="The G3M theme catalog" width="900">
+  <br>
+  <em>Download themes and plugins from the built-in catalog and apply them in one click.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/save-manager-plugin.png" alt="The DR Save Manager plugin" width="900">
+  <br>
+  <em>Plugins add their own tabs: DR Save Manager lists every DELTARUNE save slot by chapter.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/save-editor.png" alt="Editing a DELTARUNE save" width="700">
+  <br>
+  <em>Edit a save slot in simple or advanced mode, with undo and redo.</em>
+</p>
+
+</details>
 
 ## Features
 

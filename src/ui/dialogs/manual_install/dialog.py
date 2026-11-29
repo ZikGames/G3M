@@ -113,7 +113,14 @@ _ACTIONS = (
 )
 
 
-class _ActionDelegate(QStyledItemDelegate):
+class _RowDelegate(QStyledItemDelegate):
+    def updateEditorGeometry(self, editor, option, index):  # noqa: N802
+        # the default editor rect is the text area, which the item padding shrinks until the text is clipped
+        if editor is not None:
+            editor.setGeometry(option.rect)
+
+
+class _ActionDelegate(_RowDelegate):
     def createEditor(self, parent, option, index):  # noqa: N802
         editor = QComboBox(parent)
         dialog = cast(ManualModInstallDialog, cast(QWidget, self.parent()).window())
@@ -140,7 +147,7 @@ class _ActionDelegate(QStyledItemDelegate):
         model.setData(index, editor.currentText(), Qt.ItemDataRole.EditRole)
 
 
-class _SourceDelegate(QStyledItemDelegate):
+class _SourceDelegate(_RowDelegate):
     def createEditor(self, parent, option, index):  # noqa: N802
         return None
 
@@ -339,6 +346,7 @@ class ManualModInstallDialog(DynamicDialog):
         )
         self.sources.setItemDelegateForColumn(1, _ActionDelegate(self.sources))
         self.sources.setItemDelegateForColumn(0, _SourceDelegate(self.sources))
+        self.sources.setItemDelegateForColumn(2, _RowDelegate(self.sources))
         cast(QHeaderView, self.sources.header()).setSectionResizeMode(
             0, QHeaderView.ResizeMode.Interactive
         )

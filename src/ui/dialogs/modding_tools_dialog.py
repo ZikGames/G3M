@@ -9,7 +9,7 @@ import threading
 import zipfile
 from contextlib import suppress
 from functools import partial
-from typing import cast
+from typing import cast, override
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QScreen
@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from config.config import GAME_DATA_FILE_EXTENSIONS
 from services.localization_service import localization_service, tr
 from services.mod_usage import hold_mods
 from services.warning_service import create_warning_event
@@ -42,6 +43,7 @@ from ui.common.dialog_theme import (
 )
 from ui.common.feedback import FeedbackManager
 from ui.common.localized_label import LocalizedLabel, LocalizedMessage
+from ui.studio_link import is_data_file, open_in_studio
 from ui.utils.thread_lifetime import ManagedQThread, retire_qthread
 from utils.file_utils import (
     cleanup_temporary_directory,
@@ -55,6 +57,11 @@ from utils.native_integration import (
     get_save_file_name,
 )
 from utils.path_utils import resolve_execution_runtime, resolve_game_executable
+from utils.problem_text import (
+    describe_finding,
+    friendly_patch_error,
+    friendly_tool_error,
+)
 from utils.process_utils import format_filesystem_error
 
 logger = logging.getLogger(__name__)
@@ -207,7 +214,7 @@ def _show_g3mtool_warning_failure(
     _set_g3mtool_failure_status(label, operation, rc, out, err)
     event = create_warning_event(
         _warning_id_for_g3mtool_failure(operation, details),
-        details=details,
+        details=friendly_tool_error(details),
         fallback_message=tr("modding_tools.failed_details_logged"),
     )
     feedback = FeedbackManager(parent)
@@ -333,7 +340,7 @@ def _convert_target_mode(index: int) -> str:
 
 
 def _is_ready_data_source(path: str) -> bool:
-    return str(path or "").lower().endswith((".win", ".ios", ".unx", ".droid"))
+    return str(path or "").lower().endswith(GAME_DATA_FILE_EXTENSIONS)
 
 
 def _target_is_ready_data(target_mode: str) -> bool:
@@ -431,6 +438,7 @@ class _PathRow(QWidget):
         parent=None,
         save_mode: bool = False,
         dir_mode: bool = False,
+        studio_button: bool = False,
     ) -> None:
         super().__init__(parent)
         self._filter = file_filter
@@ -454,6 +462,25 @@ class _PathRow(QWidget):
         self._btn.setToolTip(tr("tooltips.browse_file"))
         self._btn.clicked.connect(self._browse)
         lay.addWidget(self._btn)
+        self._studio_btn = None
+        if studio_button:
+            self._studio_btn = QPushButton(tr("studio_link.button"))
+            self._studio_btn.setToolTip(tr("studio_link.tooltip"))
+            self._studio_btn.clicked.connect(
+                lambda: open_in_studio(self.path(), self)
+            )
+            lay.addWidget(self._studio_btn)
+            self._edit.textChanged.connect(self._update_studio_button)
+            self._update_studio_button()
+
+    def _update_studio_button(self, *_args) -> None:
+        if self._studio_btn is not None:
+            self._studio_btn.setVisible(is_data_file(self.path()))
+
+    @override
+    def showEvent(self, a0) -> None:
+        super().showEvent(a0)
+        self._update_studio_button()
 
     def _browse(self):
         if self._dir_mode:
@@ -492,6 +519,9 @@ class _PathRow(QWidget):
         self._btn.setText(tr("ui.browse_button"))
         self._edit.setToolTip(tr("tooltips.file_path_field"))
         self._btn.setToolTip(tr("tooltips.browse_file"))
+        if self._studio_btn is not None:
+            self._studio_btn.setText(tr("studio_link.button"))
+            self._studio_btn.setToolTip(tr("studio_link.tooltip"))
 
 
 class _ConvertWorkerThread(ManagedQThread):
@@ -686,9 +716,9 @@ class _PatchTab(QWidget):
         batch_row.addStretch()
         lay.addLayout(batch_row)
 
-        self._original_row = _PathRow("modding_tools.original_file", _DATA_FILTER)
+        self._original_row = _PathRow("modding_tools.original_file", _DATA_FILTER, studio_button=True)
         lay.addWidget(self._original_row)
-        self._second_row = _PathRow("modding_tools.modified_file", _DATA_FILTER)
+        self._second_row = _PathRow("modding_tools.modified_file", _DATA_FILTER, studio_button=True)
         lay.addWidget(self._second_row)
         self._batch_label = QLabel(tr("modding_tools.batch_inputs"))
         lay.addWidget(self._batch_label)
@@ -1133,7 +1163,7 @@ class _DataConvertWorkerThread(ManagedQThread):
                 ),
             )
             if operation_plan.has_errors:
-                self.result_ready.emit(False, operation_plan.findings[0].message)
+                self.result_ready.emit(False, describe_finding(operation_plan.findings[0]))
                 return
             files = config_data.get("files")
             if not isinstance(files, list):
@@ -1329,7 +1359,8 @@ class _DataConvertWorkerThread(ManagedQThread):
                                     new_path,
                                 )
                             if rc != 0:
-                                self.result_ready.emit(False, err)
+                                logger.warning("Data convert failed: %s", err)
+                                self.result_ready.emit(False, friendly_patch_error(err, patch_path, staged_target))
                                 return
                     if os.path.normpath(new_path) != os.path.normpath(patch_path):
                         source_paths_to_remove.add(patch_path)
@@ -1830,7 +1861,7 @@ class _MergeTab(QWidget):
         lay.addLayout(cb_row)
         self._batch_cb.toggled.connect(self._update_batch_visibility)
 
-        self._original_row = _PathRow("modding_tools.original_file", _DATA_FILTER)
+        self._original_row = _PathRow("modding_tools.original_file", _DATA_FILTER, studio_button=True)
         lay.addWidget(self._original_row)
 
         list_label = QLabel(tr("modding_tools.merge_list"))
@@ -2131,7 +2162,7 @@ class _InfoTab(QWidget):
         lay.setContentsMargins(8, 8, 8, 8)
         lay.setSpacing(8)
 
-        self._file_row = _PathRow("modding_tools.info_file", _DATA_PATCH_FILTER)
+        self._file_row = _PathRow("modding_tools.info_file", _DATA_PATCH_FILTER, studio_button=True)
         lay.addWidget(self._file_row)
 
         cb_row = QHBoxLayout()
@@ -2232,9 +2263,9 @@ class _DiffTab(QWidget):
         self._full_report_cb = QCheckBox(tr("modding_tools.diff_full_report"))
         lay.addWidget(self._full_report_cb)
 
-        self._file1_row = _PathRow("modding_tools.diff_file1", _DATA_PATCH_FILTER)
+        self._file1_row = _PathRow("modding_tools.diff_file1", _DATA_PATCH_FILTER, studio_button=True)
         lay.addWidget(self._file1_row)
-        self._file2_row = _PathRow("modding_tools.diff_file2", _DATA_PATCH_FILTER)
+        self._file2_row = _PathRow("modding_tools.diff_file2", _DATA_PATCH_FILTER, studio_button=True)
         lay.addWidget(self._file2_row)
 
         btn_row = QHBoxLayout()
