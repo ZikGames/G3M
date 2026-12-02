@@ -136,8 +136,8 @@
   },
   {
     "pname": "G3MLib",
-    "version": "1.1.7",
-    "hash": "sha256-b17mt2eHdJZEm2tLdHYbzOWpqO6zz9xYTItG6eE07II="
+    "version": "1.1.8",
+    "hash": "sha256-s70ZchjgR0Fm25XKBmSMq4x1FQdkYTPOoJt8bO7C7mk="
   },
   {
     "pname": "HarfBuzzSharp",
@@ -316,8 +316,8 @@
   },
   {
     "pname": "Sentry",
-    "version": "7.0.1",
-    "hash": "sha256-JkpCZa+6e55OZMuTsfHBfAmC1IKfdHjZn5nFXIl5Arg="
+    "version": "7.1.0",
+    "hash": "sha256-RvXU5ytsBrTtk9xf7ry/Hc8qvcCK+lbaa8Ydd7LPFN4="
   },
   {
     "pname": "SharpZipLib",

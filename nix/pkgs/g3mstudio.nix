@@ -4,13 +4,13 @@
     {
       packages.g3mstudio = pkgs.buildDotnetModule {
         pname = "g3mstudio";
-        version = "1.0.0";
+        version = "1.2.0";
 
         src = pkgs.fetchFromGitHub {
           owner = "y114git";
           repo = "G3MStudio";
-          tag = "1.0.0";
-          hash = "sha256-9udbUXWq4HQ0wgw0SuaH7MGKnjGfHfjzGDRWVl+p63Y=";
+          tag = "1.2.0";
+          hash = "sha256-fAwSxDPXMZsTexT4Z8PeAmesGddhO9fjmvd6mjyw+kQ=";
         };
 
         dotnet-sdk = pkgs.dotnetCorePackages.sdk_10_0;
