@@ -4,13 +4,13 @@
     {
       packages.g3mstudio = pkgs.buildDotnetModule {
         pname = "g3mstudio";
-        version = "1.2.0";
+        version = "1.2.1";
 
         src = pkgs.fetchFromGitHub {
           owner = "y114git";
           repo = "G3MStudio";
-          tag = "1.2.0";
-          hash = "sha256-fAwSxDPXMZsTexT4Z8PeAmesGddhO9fjmvd6mjyw+kQ=";
+          tag = "1.2.1";
+          hash = "sha256-NG4Y+WApDxv+iGZXZNxQBjC1sdUYJ3gXX93tSJjIOZE=";
         };
 
         dotnet-sdk = pkgs.dotnetCorePackages.sdk_10_0;
@@ -21,6 +21,36 @@
 
         selfContainedBuild = true;
         dotnetFlags = [ "-p:PublishSingleFile=false" ];
+
+        nativeBuildInputs = [
+          pkgs.copyDesktopItems
+          pkgs.imagemagick
+        ];
+
+        postInstall = ''
+          for size in 128 256; do
+            iconDir="$out/share/icons/hicolor/''${size}x''${size}/apps"
+            mkdir -p "$iconDir"
+            magick "$src/G3MStudio/Assets/G3MStudio.ico" -resize "''${size}x''${size}" \
+              "$iconDir/g3mstudio.png"
+          done
+        '';
+
+        desktopItems = [
+          (pkgs.makeDesktopItem {
+            name = "g3mstudio";
+            exec = "G3MStudio";
+            icon = "g3mstudio";
+            desktopName = "G3MStudio";
+            genericName = "GameMaker data editor";
+            comment = "Editor for GameMaker data files: sprites, sounds, objects, rooms and code";
+            categories = [
+              "Game"
+              "Utility"
+              "Development"
+            ];
+          })
+        ];
 
         executables = [ "G3MStudio" ];
         runtimeDeps = [

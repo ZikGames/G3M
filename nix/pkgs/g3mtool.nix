@@ -2,13 +2,13 @@
   perSystem =
     { pkgs, lib, ... }:
     let
-      version = "1.3.7";
+      version = "1.3.9";
 
       src = pkgs.fetchFromGitHub {
         owner = "y114git";
         repo = "G3MTool";
-        tag = "2026.11.25";
-        hash = "sha256-ij6WWZxzFPusOOj+OZP8NktNmnMiwgr08LgPGZs5lV0=";
+        tag = "2026.12.04";
+        hash = "sha256-0pYgh2LQq/uiZyEQ8ZTIzdTXBkVxqs4ETNCkE8/IDoQ=";
         # hash = lib.fakeHash;
       };
 
