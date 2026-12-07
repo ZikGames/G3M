@@ -302,6 +302,65 @@ inputs.g3m.url = "github:ZikGames/G3M/python-nix";
 
 </details>
 
+### G3MStudio
+
+the **Open in G3MStudio** button in Modding tools opens G3MStudio, and the flake builds it:
+
+```bash
+nix run github:ZikGames/G3M/python-nix#g3mstudio
+```
+
+to install it system-wide, add the package next to G3M:
+
+```nix
+{ inputs, pkgs, ... }:
+{
+  environment.systemPackages = [
+    inputs.g3m.packages.${pkgs.stdenv.hostPlatform.system}.g3mstudio
+  ];
+}
+```
+
+it installs the `G3MStudio` executable and the `g3mstudio.desktop` entry, so the button in G3M finds it.
+
+### Games on NixOS
+
+G3M patches `data.win` in place, and the Nix store is read-only. the flake therefore seeds a writable copy of a game and points G3M at it. DELTARUNE runs on the deltaRunner it ships with; FRICKBEARS3 and Pizza Tower get an official GameMaker Linux runner built for the runtime version set in `nix/frickbears3.nix` and `nix/pizzatower.nix`.
+
+```nix
+{ inputs, pkgs, ... }:
+{
+  imports = [ inputs.g3m.homeModules.default ];
+  programs.g3m = {
+    enable = true;
+
+    deltarune = {
+      enable = true;
+      seed = inputs.g3m.packages.${pkgs.stdenv.hostPlatform.system}.deltarune-seed;
+    };
+
+    frickbears3 = {
+      enable = true;
+      seed = inputs.g3m.packages.${pkgs.stdenv.hostPlatform.system}.frickbears3-seed;
+      source = "/home/you/games/frickbears3"; # folder with Frickbears3.exe
+    };
+
+    pizzatower = {
+      enable = true;
+      seed = inputs.g3m.packages.${pkgs.stdenv.hostPlatform.system}.pizzatower-seed;
+      source = "/home/you/games/pizzatower"; # folder of the unofficial Linux port
+    };
+  };
+}
+```
+
+- `source` is the Windows game folder that gets copied, `seed` is the seeding script from this flake, `gamePath` is the writable copy and defaults to `~/.local/share/<game>`.
+- the seed runs on every Home Manager activation. it copies once, writes a stamp, and copies again only when `source` or the runner changes. a non-empty `gamePath` that the seed did not create is left untouched and reported.
+- `deltarune.source` does not exist: its copy is made from the deltaRunner package.
+- if your home directory is wiped on boot, preserve the same paths (for example `~/.local/share/DELTARUNE`, `~/.local/share/frickbears3`, `~/.local/share/pizzatower`), otherwise the copy is lost and seeded again on the next activation.
+- the runner version matters: a runtime older than the one the game was built with fails with `Unable to find function ...` or `Unhandled break instruction`. raise `version` in the game's file of `nix/` and rebuild.
+- the Pizza Tower runner is pinned to `2022.11.1.75`, the runtime its unofficial port bundles FMOD for; this build was tested on the rutracker port (`v1.1.28`). the official Windows build of the same game does not start on any Linux runner: `2022.11` stops at `obj_longintro` with an unresolved sprite, `2023.8` hangs after gamepad setup, `2024` segfaults. use the port folder as `source`.
+
 ## Customization and Localization
 
 Import and export themes, add custom fonts and language packs, or adjust the built-in appearance settings. See the [G3MWiki](https://g3m.gitbook.io/g3m-wiki) for setup guides and details about creating themes, translations, plugins, and mods.

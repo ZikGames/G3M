@@ -41,22 +41,34 @@
       let
         cfg = config.programs.g3m;
 
-        declared = lib.filterAttrs (_: v: v != null) {
-          language = cfg.language;
-          game_path = cfg.gamePath;
-          undertale_game_path = cfg.undertaleGamePath;
-          pizzatower_game_path = cfg.pizzatowerGamePath;
-          frickbears3_game_path = cfg.frickbears3GamePath;
-          launch_via_steam = cfg.launchViaSteam;
-          use_portproton = cfg.usePortproton;
-          portproton_path = cfg.portprotonPath;
-          mods_per_page = cfg.modsPerPage;
-          disable_discord_rich_presence = cfg.disableDiscordRichPresence;
-          active_theme_name = cfg.themeName;
-          custom_g3mtool_path = cfg.customG3mtoolPath;
-          disable_splash = cfg.disableSplash;
-          skip_patching_warnings = cfg.skipPatchingWarnings;
-        };
+        declared =
+          lib.filterAttrs (_: v: v != null) {
+            language = cfg.language;
+            game_path = cfg.gamePath;
+            undertale_game_path = cfg.undertaleGamePath;
+            pizzatower_game_path = cfg.pizzatowerGamePath;
+            frickbears3_game_path = cfg.frickbears3GamePath;
+            launch_via_steam = cfg.launchViaSteam;
+            use_portproton = cfg.usePortproton;
+            portproton_path = cfg.portprotonPath;
+            mods_per_page = cfg.modsPerPage;
+            disable_discord_rich_presence = cfg.disableDiscordRichPresence;
+            active_theme_name = cfg.themeName;
+            custom_g3mtool_path = cfg.customG3mtoolPath;
+            disable_splash = cfg.disableSplash;
+            skip_patching_warnings = cfg.skipPatchingWarnings;
+          }
+          // lib.optionalAttrs cfg.deltarune.enable {
+            game_path = cfg.deltarune.gamePath;
+            launch_via_steam = false;
+            use_portproton = false;
+          }
+          // lib.optionalAttrs cfg.frickbears3.enable {
+            frickbears3_game_path = cfg.frickbears3.gamePath;
+          }
+          // lib.optionalAttrs cfg.pizzatower.enable {
+            pizzatower_game_path = cfg.pizzatower.gamePath;
+          };
 
         declaredJson = pkgs.writeText "g3m-declared-settings.json" (builtins.toJSON declared);
       in
@@ -139,6 +151,70 @@
             type = lib.types.nullOr lib.types.bool;
             default = null;
           };
+
+          deltarune = {
+            enable = lib.mkEnableOption "a writable DELTARUNE copy seeded from the Nix runner";
+
+            seed = lib.mkOption {
+              type = lib.types.package;
+              description = ''
+                The seeding script, e.g. this flake's
+                `packages.<system>.deltarune-seed`.
+              '';
+            };
+
+            gamePath = lib.mkOption {
+              type = lib.types.str;
+              default = "${config.home.homeDirectory}/.local/share/DELTARUNE";
+              description = "The writable game copy; G3M receives this as its game path.";
+            };
+          };
+
+          frickbears3 = {
+            enable = lib.mkEnableOption "a writable FRICKBEARS3 copy for the YoYo games runner";
+
+            seed = lib.mkOption {
+              type = lib.types.package;
+              description = ''
+                The seeding script, e.g. this flake's
+                `packages.<system>.frickbears3-seed`.
+              '';
+            };
+
+            source = lib.mkOption {
+              type = lib.types.str;
+              description = "The FRICKBEARS3 Windows game folder to copy.";
+            };
+
+            gamePath = lib.mkOption {
+              type = lib.types.str;
+              default = "${config.home.homeDirectory}/.local/share/frickbears3";
+              description = "The writable game copy; G3M receives this as its game path.";
+            };
+          };
+
+          pizzatower = {
+            enable = lib.mkEnableOption "a writable Pizza Tower copy for the YoYo games runner";
+
+            seed = lib.mkOption {
+              type = lib.types.package;
+              description = ''
+                The seeding script, e.g. this flake's
+                `packages.<system>.pizzatower-seed`.
+              '';
+            };
+
+            source = lib.mkOption {
+              type = lib.types.str;
+              description = "The Pizza Tower Windows game folder to copy.";
+            };
+
+            gamePath = lib.mkOption {
+              type = lib.types.str;
+              default = "${config.home.homeDirectory}/.local/share/pizzatower";
+              description = "The writable game copy; G3M receives this as its game path.";
+            };
+          };
         };
 
         config = lib.mkIf cfg.enable {
@@ -153,6 +229,24 @@
               $DRY_RUN_CMD cp ${declaredJson} "$settingsFile"
             fi
           '';
+
+          home.activation.g3mDeltarune = lib.mkIf cfg.deltarune.enable (
+            lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              $DRY_RUN_CMD ${lib.getExe cfg.deltarune.seed} "${cfg.deltarune.gamePath}"
+            ''
+          );
+
+          home.activation.g3mFrickbears3 = lib.mkIf cfg.frickbears3.enable (
+            lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              $DRY_RUN_CMD ${lib.getExe cfg.frickbears3.seed} "${cfg.frickbears3.source}" "${cfg.frickbears3.gamePath}"
+            ''
+          );
+
+          home.activation.g3mPizzatower = lib.mkIf cfg.pizzatower.enable (
+            lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              $DRY_RUN_CMD ${lib.getExe cfg.pizzatower.seed} "${cfg.pizzatower.source}" "${cfg.pizzatower.gamePath}"
+            ''
+          );
         };
       };
   };
