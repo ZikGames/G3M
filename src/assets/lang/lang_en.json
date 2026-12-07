@@ -4,7 +4,7 @@
     "language_name": "English",
     "font": "NotoSans-Bold.ttf",
     "qt_translation": "qtbase_en",
-    "version": "3.4.6"
+    "version": "3.4.7"
   },
   "onboarding": {
     "title": "Welcome to G3M",
@@ -256,7 +256,6 @@
     "sort_direction_tooltip": "Sort order",
     "show_nsfw": "Show NSFW",
     "tags_label": "Tags:",
-    "update_button": "Update",
     "close_game": "Close",
     "updated_label": "Updated:",
     "use_button": "Use",
@@ -1696,7 +1695,8 @@
       "playing": "Playing {game}",
       "playing_with_mods": "Playing {game} with {mods_amount} mods",
       "unknown_game": "a game"
-    }
+    },
+    "download_button": "Download G3M"
   },
     "problems": {
         "mod_config_unreadable": "The mod configuration could not be read. The mod may be damaged. Reinstall the mod.",

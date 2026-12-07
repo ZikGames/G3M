@@ -1070,17 +1070,19 @@ class PizzaOvenConversionService:
         icon_value = str(metadata.get("icon") or "").strip()
         if not icon_value or icon_value.startswith(("http://", "https://")):
             return
-        icon_source = icon_value
-        if not os.path.isabs(icon_source):
-            icon_source = os.path.normpath(
-                os.path.join(source_dir, icon_source.replace("/", os.sep))
-            )
-        if not os.path.isfile(icon_source):
-            fallback_name = os.path.basename(icon_value)
-            fallback_path = os.path.join(source_dir, fallback_name)
-            if not os.path.isfile(fallback_path):
-                return
-            icon_source = fallback_path
+        # the archive names the icon: an absolute or ../ path must not pull in a file from outside it
+        root = os.path.realpath(source_dir)
+        relative = icon_value.replace("\\", "/")
+        for candidate in (relative, os.path.basename(relative)):
+            icon_source = os.path.realpath(os.path.join(root, candidate.replace("/", os.sep)))
+            try:
+                inside = os.path.commonpath([root, icon_source]) == root
+            except ValueError:  # another drive
+                inside = False
+            if inside and os.path.isfile(icon_source):
+                break
+        else:
+            return
         icon_name = os.path.basename(icon_source)
         shutil.copy2(icon_source, os.path.join(target_mod_dir, icon_name))
         metadata["icon"] = icon_name

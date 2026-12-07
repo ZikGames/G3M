@@ -22,7 +22,7 @@ if _dotenv_path.is_file():
     load_dotenv(dotenv_path=_dotenv_path)
 
 """Application identity and external service configuration."""
-APP_VERSION = "3.4.6"
+APP_VERSION = "3.4.7"
 APP_DISPLAY_NAME = "G3M"
 APP_ORGANIZATION_NAME = "g3m"
 APP_DATA_DIR_NAME = "G3M"
@@ -66,6 +66,7 @@ PLUGIN_CATALOG_URL = "https://raw.githubusercontent.com/y114git/G3M/main/catalog
 THEME_CATALOG_URL = "https://raw.githubusercontent.com/y114git/G3M/main/catalog/themes/themes.json"
 MOD_CATALOG_URL = "https://raw.githubusercontent.com/y114git/G3M/main/catalog/mods/mods.json"
 STUDIO_URL = "https://github.com/y114git/G3MStudio"
+G3M_REPO_URL = "https://github.com/y114git/G3M"
 PLUGIN_HOOKS = {
     "before_mod_apply",
     "after_mod_apply_before_launch",
@@ -387,7 +388,6 @@ COMBO_LOCALIZATIONS = {
 NETWORK_TIMEOUT_SHORT = 5
 NETWORK_TIMEOUT_MEDIUM = 15
 NETWORK_TIMEOUT_LONG = 45
-NETWORK_TIMEOUT_HEAD = 15
 INITIALIZATION_TIMEOUT = 5000
 ONLINE_UPDATE_INTERVAL = 10 * 60 * 1000
 SPLASH_WATCHDOG_TIMEOUT = 15000

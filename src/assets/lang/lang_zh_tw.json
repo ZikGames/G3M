@@ -4,7 +4,7 @@
     "language_name": "繁體中文",
     "font": "NotoSans-Bold.ttf",
     "qt_translation": "qtbase_zh_tw",
-    "version": "3.4.6"
+    "version": "3.4.7"
   },
   "onboarding": {
     "title": "歡迎使用 G3M",
@@ -256,7 +256,6 @@
     "sort_direction_tooltip": "排序順序",
     "show_nsfw": "公共場所不宜",
     "tags_label": "標籤：",
-    "update_button": "更新",
     "close_game": "關閉",
     "updated_label": "更新時間：",
     "use_button": "使用",
@@ -1667,7 +1666,8 @@
       "playing": "正在遊玩 {game}",
       "playing_with_mods": "正在遊玩 {game}，已啟用 {mods_amount} 個模組",
       "unknown_game": "一款遊戲"
-    }
+    },
+    "download_button": "下載 G3M"
   },
     "problems": {
         "mod_config_unreadable": "無法讀取模組設定。模組可能已損壞。請重新安裝模組。",

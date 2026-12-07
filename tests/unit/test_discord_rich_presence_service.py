@@ -61,8 +61,9 @@ def test_start_enables_presence_by_default():
 
 
 def test_start_without_client_id_does_not_publish_presence():
-    service = _service()
-    service._client.client_id = ""
+    client = _FakeDiscordClient()
+    client.client_id = ""
+    service = _service(client=client)
 
     service.start()
 
@@ -216,3 +217,61 @@ def test_localizations_resolve_runtime_strings():
                 assert text != f"discord_rich_presence.status.{status_key}"
     finally:
         assert localization_service.load_language(original_language)
+
+
+def test_the_timer_sends_discord_only_what_changed():
+    service = _service()
+    service.start()
+    sent = len(vars(service._client)["activities"])
+
+    for _ in range(5):
+        service.refresh()
+
+    assert len(vars(service._client)["activities"]) == sent
+
+
+def test_a_stuck_discord_never_blocks_the_caller():
+    import threading
+    import time
+
+    from services.discord_rich_presence_service import _BackgroundDiscordClient
+
+    release = threading.Event()
+    inner = Mock(client_id="id")
+    inner.set_activity.side_effect = lambda _activity: release.wait(5)
+    client = _BackgroundDiscordClient(inner)
+
+    started = time.monotonic()
+    assert client.set_activity({"details": "a"}) is True
+    assert client.set_activity({"details": "b"}) is True
+    client.close()
+    assert time.monotonic() - started < 2
+    release.set()
+
+
+def test_discord_replies_are_read_so_the_pipe_never_fills():
+    import io
+    import json
+    import struct
+
+    from services.discord_rich_presence_service import _DiscordIPCClient
+
+    reply = json.dumps({"cmd": "SET_ACTIVITY"}).encode()
+    handle = Mock()
+    handle.read.side_effect = io.BytesIO(struct.pack("<ii", 1, len(reply)) + reply).read
+    client = _DiscordIPCClient("id")
+    client._handle = handle
+
+    assert client.set_activity({"details": "a"}) is True
+    assert handle.read.call_count >= 2
+
+
+def test_presence_has_a_download_button_to_the_g3m_repo():
+    from config.config import G3M_REPO_URL
+
+    service = _service()
+    service.start()
+
+    assert vars(service._client)["activities"][-1]["buttons"] == [
+        {"label": "Download G3M", "url": G3M_REPO_URL}
+    ]

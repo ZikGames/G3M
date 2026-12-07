@@ -4,7 +4,7 @@
     "language_name": "Русский",
     "font": "NotoSans-Bold.ttf",
     "qt_translation": "qtbase_ru",
-    "version": "3.4.6"
+    "version": "3.4.7"
   },
   "onboarding": {
     "title": "Добро пожаловать в G3M",
@@ -256,7 +256,6 @@
     "sort_direction_tooltip": "Порядок сортировки",
     "show_nsfw": "Показывать NSFW",
     "tags_label": "Теги:",
-    "update_button": "Обновить",
     "close_game": "Закрыть",
     "updated_label": "Обновлено:",
     "use_button": "Использовать",
@@ -1696,7 +1695,8 @@
       "playing": "Играет в {game}",
       "playing_with_mods": "Играет в {game} с {mods_amount} модами",
       "unknown_game": "игру"
-    }
+    },
+    "download_button": "Скачать G3M"
   },
     "problems": {
         "mod_config_unreadable": "Конфигурацию мода не удалось прочитать. Возможно, мод повреждён. Переустановите мод.",

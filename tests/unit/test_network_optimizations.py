@@ -10,7 +10,7 @@ from PyQt6.QtCore import QObject
 from presentation.update_presenter import reload_global_settings
 
 
-def test_download_file_uses_get_length_when_head_omits_it(tmp_path):
+def test_download_file_takes_the_length_from_the_get_without_a_head(tmp_path):
     from utils.network_utils import download_file
 
     response = Mock()
@@ -18,7 +18,6 @@ def test_download_file_uses_get_length_when_head_omits_it(tmp_path):
     response.headers = {"content-length": "6"}
     response.iter_content.return_value = [b"abc", b"def"]
     session = Mock()
-    session.head.return_value = Mock(headers={})
     session.get.return_value = response
     progress = []
     received = [0]
@@ -33,13 +32,14 @@ def test_download_file_uses_get_length_when_head_omits_it(tmp_path):
 
     assert progress == [50, 100]
     assert received == [6]
+    session.head.assert_not_called()
 
 
 def test_trusted_download_rejects_redirect_before_following_it(tmp_path):
     from utils.network_utils import download_file
 
     session = Mock()
-    session.head.return_value = Mock(
+    session.get.return_value = Mock(
         status_code=302,
         headers={"location": "https://example.com/mod.zip"},
     )
@@ -52,7 +52,8 @@ def test_trusted_download_rejects_redirect_before_following_it(tmp_path):
             allowed_hosts=frozenset({"gamebanana.com"}),
         )
 
-    session.get.assert_not_called()
+    session.get.assert_called_once()
+    assert session.get.call_args.args[0] == "https://gamebanana.com/dl/1"
 
 
 def test_get_session_isolated_between_threads(monkeypatch):
@@ -172,3 +173,82 @@ def test_reload_global_settings_suppresses_callback_failure_from_worker(qapp, mo
     callback.assert_called_once_with(True)
     assert vars(app)["app_state"].global_settings == {"announce": {"version": 2}}
     assert vars(app)["app_state"].global_settings_load_in_progress is False
+
+
+def test_content_disposition_filename_cannot_escape_the_temp_dir():
+    from utils.network_utils import get_filename_from_url
+
+    expected_names = {
+        'attachment; filename="../../evil.zip"': "evil.zip",
+        "attachment; filename*=UTF-8''..%2F..%2Fx.zip": "x.zip",
+    }
+    for header, expected in expected_names.items():
+        session = Mock()
+        session.head.return_value = Mock(headers={"Content-Disposition": header})
+        name = get_filename_from_url(session, "https://example.com/dl")
+        assert name == expected
+
+    session = Mock()
+    session.head.return_value = Mock(headers={"Content-Disposition": 'attachment; filename=".."'})
+    assert get_filename_from_url(session, "https://example.com/dl") == "dl"
+
+
+def test_download_file_fails_when_the_file_stays_shorter_than_expected(tmp_path):
+    from utils.network_utils import download_file
+
+    first = Mock(status_code=200, headers={"content-length": "6"})
+    first.iter_content.return_value = [b"abc"]
+    resumed = Mock(status_code=206, headers={})
+    resumed.iter_content.return_value = [b"d"]
+    session = Mock()
+    session.get.side_effect = [first, resumed, resumed]
+
+    with patch("utils.network_utils.time.sleep"), pytest.raises(OSError, match="incomplete download"):
+        download_file(session, "https://example.com/mod.zip", str(tmp_path / "mod.zip"), max_retries=3)
+
+
+def test_download_file_stops_retrying_once_cancelled(tmp_path):
+    from utils.network_utils import download_file
+
+    session = Mock()
+    with pytest.raises(RuntimeError, match="download_cancelled"):
+        download_file(
+            session,
+            "https://example.com/mod.zip",
+            str(tmp_path / "mod.zip"),
+            cancel_check=lambda: True,
+        )
+
+    session.get.assert_not_called()
+
+
+def test_download_file_raises_cancelled_without_sleeping_when_stream_errors_after_cancel(tmp_path):
+    import requests
+
+    from utils.network_utils import download_file
+
+    cancelled = False
+
+    def broken_stream(**_kwargs):
+        nonlocal cancelled
+        cancelled = True
+        raise requests.ConnectionError("response closed on cancel")
+
+    response = Mock(status_code=200, headers={"content-length": "6"})
+    response.iter_content.side_effect = broken_stream
+    session = Mock()
+    session.get.return_value = response
+
+    with patch("utils.network_utils.time.sleep") as sleep_mock, pytest.raises(
+        RuntimeError, match="download_cancelled"
+    ):
+        download_file(
+            session,
+            "https://example.com/mod.zip",
+            str(tmp_path / "mod.zip"),
+            max_retries=3,
+            cancel_check=lambda: cancelled,
+        )
+
+    sleep_mock.assert_not_called()
+    session.get.assert_called_once()

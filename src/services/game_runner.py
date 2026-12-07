@@ -28,6 +28,7 @@ from services.game_detection_service import (
     GameProcessTracker,
     get_executable_name_for_game,
     get_matching_process_identities,
+    is_game_running,
 )
 from services.plugins.shortcut_service import (
     ShortcutPluginContext,
@@ -144,7 +145,7 @@ def _execute_operation_plan(
     from utils.mod.config import load_mod_config
     from utils.mod.operation_plan import ModPathContext, build_profile_operation_plan
 
-    journal_root = Path(get_user_data_root()) / "settings" / "operation-shortcut-session"
+    journal_root = _shortcut_journal_root()
     if not _recover_shortcut_operation_session(journal_root, ModOperationJournal):
         return None
     ordered_ids = tuple(dict.fromkeys(mod_ids))
@@ -264,6 +265,10 @@ def _legacy_operation_is_selected(operation, selected_by_mod: Mapping[str, set[s
             section = f"deltarune_{match.group(1)}"
             break
     return section in selected_sections
+
+
+def _shortcut_journal_root() -> Path:
+    return Path(get_user_data_root()) / "settings" / "operation-shortcut-session"
 
 
 def _recover_shortcut_operation_session(journal_root: Path, journal_type) -> bool:
@@ -654,6 +659,17 @@ def run_shortcut(shortcut_arg: str):
         if shortcut_plugin_context.enabled
         else None
     )
+
+    # Recover before the plugin hook, or the old journal would overwrite the saves the hook prepares.
+    if is_game_running():
+        logger.info("Skipping shortcut session recovery while a game is running")
+    else:
+        from services.mod_operation_executor import ModOperationJournal
+
+        if not _recover_shortcut_operation_session(
+            _shortcut_journal_root(), ModOperationJournal
+        ):
+            sys.exit(1)
 
     if not execute_shortcut_plugin_hook(
         runtime_service,
